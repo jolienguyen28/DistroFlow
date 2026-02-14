@@ -1,0 +1,61 @@
+syntax = "proto3";
+
+package taskscheduler;
+
+option go_package = "github.com/taskscheduler/proto";
+
+// Task priority levels
+enum Priority {
+  LOW = 0;
+  NORMAL = 1;
+  HIGH = 2;
+  CRITICAL = 3;
+}
+
+// Task status
+enum TaskStatus {
+  PENDING = 0;
+  RUNNING = 1;
+  COMPLETED = 2;
+  FAILED = 3;
+  CANCELLED = 4;
+  TIMEOUT = 5;
+}
+
+// Task definition
+message Task {
+  string task_id = 1;
+  string name = 2;
+  string payload = 3;  // JSON-encoded task data
+  Priority priority = 4;
+  int32 max_retries = 5;
+  int32 retry_count = 6;
+  int64 timeout_seconds = 7;
+  int64 created_at = 8;
+  int64 scheduled_at = 9;
+  int64 started_at = 10;
+  int64 completed_at = 11;
+  TaskStatus status = 12;
+  string worker_id = 13;
+  string error_message = 14;
+  map<string, string> metadata = 15;
+  repeated string dependencies = 16;  // Task IDs this task depends on
+}
+
+// Task result
+message TaskResult {
+  string task_id = 1;
+  bool success = 2;
+  string output = 3;
+  string error = 4;
+  int64 execution_time_ms = 5;
+}
+
+// Task query filters
+message TaskFilter {
+  repeated TaskStatus status = 1;
+  repeated Priority priority = 2;
+  int64 created_after = 3;
+  int64 created_before = 4;
+  int32 limit = 5;
+}

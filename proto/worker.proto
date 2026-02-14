@@ -1,0 +1,90 @@
+syntax = "proto3";
+
+package taskscheduler;
+
+import "proto/task.proto";
+
+option go_package = "github.com/taskscheduler/proto";
+
+// Worker service
+service Worker {
+  // Execute a task
+  rpc ExecuteTask(ExecuteTaskRequest) returns (ExecuteTaskResponse);
+  
+  // Get worker status
+  rpc GetStatus(GetStatusRequest) returns (GetStatusResponse);
+  
+  // Health check
+  rpc HealthCheck(HealthCheckRequest) returns (HealthCheckResponse);
+  
+  // Heartbeat stream
+  rpc Heartbeat(stream HeartbeatRequest) returns (stream HeartbeatResponse);
+}
+
+message ExecuteTaskRequest {
+  Task task = 1;
+}
+
+message ExecuteTaskResponse {
+  TaskResult result = 1;
+}
+
+message GetStatusRequest {}
+
+message GetStatusResponse {
+  string worker_id = 1;
+  string hostname = 2;
+  int32 cpu_count = 3;
+  double cpu_usage = 4;
+  int64 memory_total_mb = 5;
+  int64 memory_used_mb = 6;
+  int32 active_tasks = 7;
+  int32 max_concurrent_tasks = 8;
+  int64 tasks_completed = 9;
+  int64 tasks_failed = 10;
+  int64 uptime_seconds = 11;
+}
+
+message HealthCheckRequest {}
+
+message HealthCheckResponse {
+  bool healthy = 1;
+  string message = 2;
+}
+
+message HeartbeatRequest {
+  string worker_id = 1;
+  int64 timestamp = 2;
+  int32 active_tasks = 3;
+}
+
+message HeartbeatResponse {
+  bool ack = 1;
+  repeated string tasks_to_cancel = 2;
+}
+
+// Worker registration
+service WorkerRegistry {
+  rpc RegisterWorker(RegisterWorkerRequest) returns (RegisterWorkerResponse);
+  rpc UnregisterWorker(UnregisterWorkerRequest) returns (UnregisterWorkerResponse);
+}
+
+message RegisterWorkerRequest {
+  string worker_id = 1;
+  string address = 2;
+  int32 max_concurrent_tasks = 3;
+  map<string, string> capabilities = 4;
+}
+
+message RegisterWorkerResponse {
+  bool success = 1;
+  string message = 2;
+}
+
+message UnregisterWorkerRequest {
+  string worker_id = 1;
+}
+
+message UnregisterWorkerResponse {
+  bool success = 1;
+}
